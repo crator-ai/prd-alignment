@@ -11,12 +11,12 @@
 
 ### 1. 通过 Skills CLI（skills.sh 生态）
 ```bash
-npx skills add <你的GitHub用户名>/prd-alignment -g -y
+npx skills add oliver-com/prd-alignment -g -y
 ```
 
 ### 2. 通过 Skillshare（跨 Claude Code / Codex / Cursor 等多端同步）
 ```bash
-skillshare install https://github.com/<你的GitHub用户名>/prd-alignment
+skillshare install https://github.com/oliver-com/prd-alignment
 skillshare sync
 ```
 
