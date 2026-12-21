@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<!--
+  三个区，各管一件事：
+    导航区 #nav    只做跳转和索引：结构（模块 → 功能）、页面、场景、搜索。不放说明文字。
+    原型区 #stage  只放原型本身。外壳不往里加任何文字，只在定位时临时画一个圈。
+    描述区 #desc   只放说明：对应关系、功能说明、关联说明、被引用内容的原文。
+  数据全部来自 PRD（脚本填进 D），原型来自 D.proto。外壳不认识任何具体产品。
+-->
+<style>
+:root{--ink:#1c2330;--mute:#667085;--line:#e2e5ea;--bg:#f3f4f7;--card:#fff;--brand:#2f5bd8;--brand-soft:#e9effd;--hit:#f59e0b;--warn:#b54708;--warn-bg:#fff4e5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{display:flex;gap:12px;align-items:center;padding:8px 14px;background:var(--card);border-bottom:1px solid var(--line);min-width:0}
+header h1{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ver{font:600 12px ui-monospace,Menlo,monospace;color:var(--brand);background:var(--brand-soft);padding:1px 8px;border-radius:99px}
+#crumb{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+#crumb b{color:var(--ink)}
+.tg{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px}
+.tg[aria-pressed=true],.tg.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+main{display:grid;grid-template-columns:var(--navw,272px) minmax(0,1fr) var(--descw,440px);min-height:0}
+main.no-nav{--navw:0px}main.no-desc{--descw:0px}
+main.no-stage{grid-template-columns:var(--navw,272px) 0 minmax(0,1fr)}
+main.no-nav #nav,main.no-desc #desc,main.no-stage #stage{display:none}
+#nav,#desc{background:var(--card);min-height:0;display:flex;flex-direction:column}
+#nav{border-right:1px solid var(--line)}#desc{border-left:1px solid var(--line)}
+#stage{min-width:0;min-height:0;display:grid}
+#stage iframe{width:100%;height:100%;border:0;background:#fff}
+/* 导航区 */
+.navtop{padding:10px 12px 8px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.navtop input{width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.idx{display:flex;gap:6px}.idx .tg{flex:1;padding:4px 0}
+#list{overflow:auto;flex:1;padding:4px 0 24px}
+.grp{font-size:12px;color:var(--mute);padding:12px 14px 4px;letter-spacing:.06em}
+.it{display:flex;gap:6px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:5px 14px;color:inherit;border-left:3px solid transparent}
+.it:hover{background:var(--bg)}
+.it.on{background:var(--brand-soft);border-left-color:var(--brand);font-weight:600}
+.it.here{box-shadow:inset -3px 0 0 var(--hit)}
+.it.mod{font-weight:600;padding-top:9px}.it.fn{padding-left:26px}
+.it code,.id{font:600 11px ui-monospace,Menlo,monospace;color:var(--mute);white-space:nowrap}
+.it small{color:var(--mute);font-weight:400;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+.pr{font:600 10px ui-monospace,Menlo,monospace;padding:0 5px;border-radius:4px;background:#eef0f3;color:var(--mute)}
+.pr.P0{background:#fde8e6;color:#b42318}.pr.P1{background:var(--warn-bg);color:var(--warn)}
+/* 描述区 */
+#doc{overflow:auto;flex:1;padding-bottom:32px}
+.hd{position:sticky;top:0;background:var(--card);padding:12px 18px 10px;border-bottom:1px solid var(--line);z-index:2}
+.hd h2{font-size:18px;margin:2px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--ink)}
+button.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip.cur{border-color:var(--hit);background:#fff8e8}
+.body{padding:4px 18px}
+.map{margin:12px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.map>b{display:block;font-size:12px;color:var(--mute);font-weight:500;padding:6px 12px;background:#fafbfc;border-bottom:1px solid var(--line)}
+.map .r{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);align-items:start}
+.map .r:last-child{border-bottom:0}.map .r>span:first-child{color:var(--mute);font-size:12px;padding-top:2px}
+details{border-bottom:1px solid var(--line);padding:2px 0}
+summary{cursor:pointer;font-weight:600;padding:9px 0;list-style:none;display:flex;gap:8px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"›";color:var(--mute);transition:transform .15s;display:inline-block;width:10px}
+details[open]>summary::before{transform:rotate(90deg)}
+summary .n{font:600 11px ui-monospace,Menlo,monospace;color:var(--mute)}
+h3{font-size:15px;margin:18px 0 6px}h4{font-size:14px;margin:14px 0 4px}
+p{margin:6px 0}ol,ul{margin:6px 0;padding-left:22px}
+.note{color:var(--mute);font-size:13px;border-left:3px solid var(--line);padding-left:10px}
+.tw{overflow-x:auto;margin:6px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;white-space:nowrap;background:#fafbfc}
+td:first-child{white-space:nowrap}
+tr[data-id]{cursor:pointer}tr[data-id]:hover td{background:var(--bg)}
+tr.flash td{background:#fff3d6!important}
+tr[data-id] td:first-child{font:600 11px ui-monospace,Menlo,monospace;color:var(--brand)}
+code{font:12px ui-monospace,Menlo,monospace;background:#eef0f3;padding:0 4px;border-radius:4px}
+a.ref{font:600 12px ui-monospace,Menlo,monospace;color:var(--brand);cursor:pointer;text-decoration:none;border-bottom:1px dotted var(--brand)}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbfc}
+.box.q{border-color:#f5d0a0;background:var(--warn-bg)}
+.box b.t{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:2px}
+#cite{border-top:2px solid var(--brand);background:var(--card);padding:10px 18px 12px;max-height:38%;overflow:auto}
+#cite .x{float:right;border:0;background:none;font-size:18px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(28,35,48,.92);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:10}
+#mtabs{display:none}
+@media(max-width:1000px){
+  main,main.no-nav,main.no-desc,main.no-stage{grid-template-columns:1fr}
+  #nav,#stage,#desc{display:none!important}
+  main[data-m=nav] #nav,main[data-m=desc] #desc{display:flex!important}main[data-m=stage] #stage{display:grid!important}
+  #mtabs{display:flex;gap:6px}.wide,#crumb{display:none}header h1{flex:1;min-width:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1><span class="ver" id="ver"></span>
+  <div id="crumb"></div>
+  <button class="tg wide" id="tNav" aria-pressed="true">导航</button>
+  <button class="tg wide" id="tStage" aria-pressed="true">原型</button>
+  <button class="tg wide" id="tDesc" aria-pressed="true">描述</button>
+  <span id="mtabs"><button class="tg" data-m="nav">导航</button><button class="tg" data-m="stage">原型</button><button class="tg" data-m="desc">描述</button></span>
+</header>
+<main id="main" data-m="desc">
+  <nav id="nav" aria-label="导航区">
+    <div class="navtop">
+      <input id="q" type="search" placeholder="搜编号、功能名、规则" aria-label="搜索">
+      <div class="idx" role="tablist"><button class="tg on" data-idx="tree">结构</button><button class="tg" data-idx="pages">页面</button><button class="tg" data-idx="scenes" hidden>场景</button></div>
+    </div>
+    <div id="list"></div>
+  </nav>
+  <section id="stage" aria-label="原型区"></section>
+  <section id="desc" aria-label="描述区"><div id="doc"></div><div id="cite" hidden></div></section>
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const D = /*__DATA__*/null;
+const $ = s => document.querySelector(s);
+const h = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter(k => k !== null && k !== '')); return e; };
+const fidOf = id => /^M\d{2}-F\d{2}/.test(id) ? id.slice(0, 7) : null;
+const fname = f => f + ' ' + D.funcs[f].name;
+let cur = null, curPage = null, idx = 'tree', frame = null, fdoc = null, hits = [], own = null, scenes = [];
+
+function toast(t){ const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2400); }
+function zone(m){ if ($('#main').dataset.m !== m) $('#main').dataset.m = m; }
+
+/* ================= 导航区：只做跳转和索引 ================= */
+function item(id, cls, onclick, ...kids){ const b = h('button', {className: 'it ' + cls, onclick}, ...kids); b.dataset.id = id; return b; }
+function buildList(){
+  const L = $('#list'), k = $('#q').value.trim().toLowerCase(); L.replaceChildren();
+  if (k) return buildSearch(L, k);
+  if (idx === 'pages') {
+    const ends = [...new Set(Object.values(D.pages).map(p => p.end))];
+    ends.forEach(e => { L.append(h('div', {className: 'grp', textContent: e})); Object.entries(D.pages).filter(([, p]) => p.end === e).forEach(([id, p]) => L.append(item(id, '', () => openPage(id), h('code', {textContent: id}), p.name, h('small', {textContent: p.funcs.length ? p.funcs[0] + (p.funcs.length > 1 ? ' 等 ' + p.funcs.length + ' 个' : '') : ''})))); });
+  } else if (idx === 'scenes') {
+    L.append(h('div', {className: 'grp', textContent: '把原型切到某个状态'}));
+    scenes.forEach(s => L.append(item('scene:' + s.id, '', () => openScene(s), s.name, h('small', {textContent: s.page || ''}))));
+  } else {
+    const group = (name, vs) => { if (!vs.length) return; L.append(h('div', {className: 'grp', textContent: name})); vs.forEach(v => L.append(item(v.id, '', () => show(v.id), v.title))); };
+    group('总览', D.views.filter(v => v.group === '总览'));
+    L.append(h('div', {className: 'grp', textContent: '产品模块'}));
+    D.mods.forEach(m => { L.append(item(m.id, 'mod', () => show(m.id), h('code', {textContent: m.id}), m.name)); m.funcs.forEach(f => L.append(item(f, 'fn', () => show(f), h('code', {textContent: f.slice(4)}), D.funcs[f].name, h('span', {className: 'pr ' + D.funcs[f].prio, textContent: D.funcs[f].prio})))); });
+    group('公共内容', D.views.filter(v => v.group === '公共内容'));
+  }
+  mark();
+}
+function buildSearch(L, k){
+  const out = [];
+  Object.entries(D.funcs).forEach(([id, f]) => { if ((id + ' ' + f.name + ' ' + f.text).toLowerCase().includes(k)) out.push([id, fname(id)]); });
+  Object.entries(D.pages).forEach(([id, p]) => { if ((id + ' ' + p.name).toLowerCase().includes(k)) out.push([id, id + ' ' + p.name]); });
+  Object.entries(D.pubs).forEach(([id, p]) => { if (p.kind !== 'P' && (id.toLowerCase() === k || p.text.toLowerCase().includes(k))) out.push([id, id + ' ' + p.label]); });
+  L.append(h('div', {className: 'grp', textContent: '搜到 ' + out.length + ' 处'}), ...out.slice(0, 80).map(([id, t]) => item(id, '', () => (D.pages[id] ? openPage(id) : follow(id)), t)));
+}
+function mark(){
+  const here = new Set(curPage && D.pages[curPage] ? D.pages[curPage].funcs : []);
+  document.querySelectorAll('#list .it').forEach(b => { const id = b.dataset.id; b.classList.toggle('on', id === cur || (idx === 'pages' && id === curPage)); b.classList.toggle('here', idx === 'tree' && here.has(id)); });
+  const on = $('#list .it.on'); if (on) on.scrollIntoView({block: 'nearest'});
+  const c = $('#crumb'); c.replaceChildren();
+  if (D.funcs[cur]) c.append(D.mods.find(m => m.id === D.funcs[cur].mod).name + ' › ', h('b', {textContent: fname(cur)}));
+  if (curPage && D.pages[curPage]) c.append('　原型：', h('b', {textContent: curPage + ' ' + D.pages[curPage].name}));
+}
+function openPage(p){ protoGo(p); const fs = D.pages[p].funcs; if (fs.length) show(fs[0], {keepPage: true}); else mark(); zone('stage'); }
+function openScene(s){ try { frame.contentWindow.prdScene(s.id); } catch (e) { return toast('切换场景出错'); } sync(); zone('stage'); }
+$('#q').addEventListener('input', buildList);
+document.querySelectorAll('.idx .tg').forEach(b => b.onclick = () => { idx = b.dataset.idx; $('#q').value = ''; document.querySelectorAll('.idx .tg').forEach(x => x.classList.toggle('on', x === b)); buildList(); });
+
+/* ================= 描述区：只放说明 ================= */
+function chip(text, onclick, cls){ return onclick ? h('button', {className: 'chip ' + (cls || ''), onclick, textContent: text}) : h('span', {className: 'chip ' + (cls || ''), textContent: text}); }
+function mapBlock(id){
+  const f = D.funcs[id], fc = ids => ids.map(d => chip(fname(d), () => show(d)));
+  const row = (label, kids) => h('div', {className: 'r'}, h('span', {textContent: label}), h('div', {className: 'chips'}, ...(kids.length ? kids : ['无'])));
+  const box = h('div', {className: 'map'}, h('b', {textContent: '对应关系'}));
+  box.append(row('原型页面', f.pages.map(p => chip(p + ' ' + D.pages[p].name + (D.pages[p].funcs[0] === id ? '（主功能）' : ''), () => { protoGo(p); zone('stage'); }, p === curPage ? 'cur' : ''))));
+  const co = [...new Set(f.pages.flatMap(p => D.pages[p].funcs))].filter(x => x !== id);
+  box.append(row('同页功能', fc(co)), row('它依赖', fc(f.deps)), row('依赖它的', fc(f.rev)), row('提到它的', fc(f.cited)));
+  if (f.track) box.append(row('进展', [f.track]));
+  return box;
+}
+function renderFunc(id){
+  const f = D.funcs[id], m = D.mods.find(x => x.id === f.mod);
+  const hd = h('div', {className: 'hd'}, h('div', {className: 'chips'}, h('span', {className: 'id', textContent: id}), chip(m.id + ' ' + m.name, () => show(m.id)), h('span', {className: 'pr ' + f.prio, textContent: f.prio}), chip(f.status), chip(f.ends)), h('h2', {textContent: f.name}));
+  const body = h('div', {className: 'body'}, mapBlock(id));
+  f.qs.filter(q => q.open).forEach(q => body.append(h('div', {className: 'box q'}, h('b', {className: 't', textContent: q.id + ' 待确认：' + q.title}), '当前按这个假设写：' + q.assume)));
+  f.sections.forEach(s => { const c = h('div'); c.innerHTML = s.html; body.append(h('details', {open: [1, 3, 4, 7].includes(s.n)}, h('summary', null, h('span', {className: 'n', textContent: s.n}), s.title), c)); });
+  if (f.hist.length) body.append(h('h3', {textContent: '变更历史'}), h('div', {className: 'box'}, ...f.hist.map(c => h('p', null, h('span', {className: 'id', textContent: c.id + ' ' + c.ver + ' '}), c.what, h('span', {className: 'id', textContent: ' ← ' + c.source})))));
+  $('#doc').replaceChildren(hd, body); $('#doc').scrollTop = 0;
+}
+function renderView(id){
+  const v = D.views.find(x => x.id === id) || D.mods.find(x => x.id === id), body = h('div', {className: 'body'}); body.innerHTML = v.html;
+  $('#doc').replaceChildren(h('div', {className: 'hd'}, h('div', {className: 'chips'}, h('span', {className: 'id', textContent: v.group || v.id})), h('h2', {textContent: v.title || v.name})), body); $('#doc').scrollTop = 0;
+}
+function show(id, opt){
+  opt = opt || {};
+  const isF = !!D.funcs[id];
+  if (!isF && !D.mods.some(m => m.id === id) && !D.views.some(v => v.id === id)) return;
+  cur = id; $('#cite').hidden = true;
+  if (isF) { const pg = D.funcs[id].pages; if (!opt.fromProto && !opt.keepPage && pg.length && !pg.includes(curPage)) protoGo(pg[0]); renderFunc(id); } else renderView(id);
+  if (!opt.fromProto && !opt.keepPage && $('#main').dataset.m === 'nav') zone('desc');
+  history.replaceState(null, '', '#' + encodeURIComponent(id));
+  mark();
+}
+function flash(id){
+  const tr = [...document.querySelectorAll('#doc tr[data-id]')].find(t => t.dataset.id === id); if (!tr) return;
+  const d = tr.closest('details'); if (d) d.open = true;
+  document.querySelectorAll('#doc tr.flash').forEach(t => t.classList.remove('flash'));
+  tr.classList.add('flash'); tr.scrollIntoView({block: 'center'});
+}
+function cite(id){
+  const p = D.pubs[id], e = $('#cite'); if (!p) return;
+  const c = h('div'); c.innerHTML = p.html;
+  e.replaceChildren(h('button', {className: 'x', onclick: () => e.hidden = true, ariaLabel: '关闭', textContent: '×'}), h('b', {textContent: id + ' ' + p.label}), c);
+  if (p.kind === 'P' && D.pages[id]) e.append(h('div', {className: 'chips', style: 'margin-top:6px'}, '承载的功能', ...D.pages[id].funcs.map(f => chip(fname(f), () => show(f))), chip('在原型里打开', () => { protoGo(id); zone('stage'); })));
+  e.hidden = false; zone('desc');
+}
+function follow(id){
+  const f = fidOf(id);
+  if (!f) return cite(id);
+  if (!D.funcs[f]) return;
+  if (cur !== f) show(f);
+  if (id !== f) { flash(id); locate(id); }
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a.ref'); if (a) { e.preventDefault(); return follow(a.dataset.ref); }
+  const tr = e.target.closest('#doc tr[data-id]'); if (tr) { const id = tr.dataset.id; if (fidOf(id)) { flash(id); locate(id); } else cite(id); }
+});
+
+/* ================= 原型区：只放原型，外壳只读它的约定 ================= */
+function mountProto(){
+  if (!D.proto) { $('#main').classList.add('no-stage'); $('#tStage').hidden = true; document.querySelector('#mtabs [data-m=stage]').hidden = true; return; }
+  frame = h('iframe', {title: '原型'}); frame.srcdoc = D.proto;
+  frame.onload = () => {
+    fdoc = frame.contentDocument;
+    fdoc.head.append(Object.assign(fdoc.createElement('style'), {textContent: '.prd-hit{outline:3px solid #f59e0b!important;outline-offset:3px!important;border-radius:6px}'}));
+    fdoc.addEventListener('click', onProtoClick, true);
+    const w = frame.contentWindow;
+    if (Array.isArray(w.prdScenes) && typeof w.prdScene === 'function') { scenes = w.prdScenes.filter(s => s && s.id && s.name); document.querySelector('.idx [data-idx=scenes]').hidden = !scenes.length; }
+    setInterval(sync, 300); sync();
+    if (D.funcs[cur] && D.funcs[cur].pages.length && !D.funcs[cur].pages.includes(curPage)) protoGo(D.funcs[cur].pages[0]);
+  };
+  $('#stage').append(frame);
+}
+function visiblePage(){ const e = [...fdoc.querySelectorAll('[data-page]')].find(x => x.getClientRects().length); return e ? e.dataset.page : null; }
+function sync(){
+  if (!fdoc) return;
+  const p = visiblePage(); if (!p || p === curPage) return;
+  const first = curPage === null, mine = own === p || first; curPage = p; own = null;
+  // 外壳自己带着跳过去的（点了导航、规则、页面）不改当前功能；人在原型里点过去的，描述才跟着走
+  const fs = D.pages[p] ? D.pages[p].funcs : [];
+  if (!mine && fs.length && !fs.includes(cur)) show(fs[0], {fromProto: true});
+  else { if (D.funcs[cur]) refreshFunc(); mark(); }
+}
+function refreshFunc(){ const y = $('#doc').scrollTop, fl = $('#doc tr.flash'); renderFunc(cur); $('#doc').scrollTop = y; if (fl) { const tr = [...document.querySelectorAll('#doc tr[data-id]')].find(t => t.dataset.id === fl.dataset.id); if (tr) tr.classList.add('flash'); } }
+function protoGo(p){
+  if (!fdoc || p === curPage) return;
+  const go = frame.contentWindow.prdGo;
+  if (typeof go !== 'function') return toast('原型没有提供 prdGo，无法跳到 ' + p);
+  own = p;
+  try { go(p); } catch (err) { own = null; return toast('原型跳到 ' + p + ' 时出错'); }
+  sync();
+}
+function locate(id){
+  if (!fdoc) return; hits.forEach(e => e.classList.remove('prd-hit')); hits = [];
+  const all = [...fdoc.querySelectorAll('[data-req]')].filter(e => e.dataset.req.split(/\s+/).includes(id) && !e.hasAttribute('data-page'));
+  if (!all.length) return toast('原型里没有元素对应 ' + id);
+  let vis = all.filter(e => e.getClientRects().length);
+  if (!vis.length) { const pg = all[0].closest('[data-page]'); if (pg) { protoGo(pg.dataset.page); vis = all.filter(e => e.getClientRects().length); } }
+  if (!vis.length) return toast(id + ' 对应的元素在当前状态下没有显示');
+  hits = vis; vis.forEach(e => e.classList.add('prd-hit')); vis[0].scrollIntoView({block: 'center'});
+}
+function onProtoClick(e){
+  const el = e.target.closest && e.target.closest('[data-req]'); if (!el || el.hasAttribute('data-page')) return;
+  const ids = el.dataset.req.split(/\s+/).filter(i => D.funcs[fidOf(i)]); if (!ids.length) return;
+  const id = ids.find(i => i !== fidOf(i)) || ids[0], f = fidOf(id);
+  if (cur !== f) show(f, {fromProto: true});
+  if (id !== f) flash(id);
+}
+
+/* ================= 启动 ================= */
+[['#tNav', 'no-nav'], ['#tStage', 'no-stage'], ['#tDesc', 'no-desc']].forEach(([b, c]) => $(b).onclick = () => { const off = $('#main').classList.toggle(c); $(b).setAttribute('aria-pressed', !off); });
+document.querySelectorAll('#mtabs button').forEach(b => b.onclick = () => zone(b.dataset.m));
+$('#ttl').textContent = D.title; $('#ver').textContent = D.version;
+mountProto(); buildList();
+const start = decodeURIComponent(location.hash.slice(1));
+show(D.funcs[start] || D.views.some(v => v.id === start) || D.mods.some(m => m.id === start) ? start : D.views[0].id);
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "estimate": "../估时.csv",
+  "prototype": "../原型.html",
+  "results": "../测试结果.csv",
+  "code": ["../src", "../tests"]
+}
